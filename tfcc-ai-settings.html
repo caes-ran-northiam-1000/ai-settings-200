@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TFCC AI Settings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --card-bg: #f1f5f9;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        /* Tab Navigation Cards */
+        .nav-cards {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .nav-card {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text);
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .nav-card:hover {
+            background: #e2e8f0;
+        }
+
+        .nav-card.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Card Styling */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        /* Form Styling */
+        .form-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .form-row label {
+            width: 140px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .form-row input,
+        .form-row select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .form-row input:focus,
+        .form-row select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-row .status-text {
+            flex: 1;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Buttons */
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* Connected Provider Cards */
+        .provider-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .provider-card.active {
+            border-left: 4px solid var(--success);
+        }
+
+        .provider-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .provider-card-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .active-badge {
+            background: var(--success);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .provider-card-info {
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .provider-card-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .provider-card-actions .select-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .provider-card-actions select {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            min-width: 200px;
+        }
+
+        /* Activity Log */
+        .activity-log {
+            width: 100%;
+            min-height: 220px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.85rem;
+            resize: vertical;
+            background: var(--bg);
+        }
+
+        .activity-log:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Status Footer */
+        .status-footer {
+            margin-top: 12px;
+            padding: 8px 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Generation Tab */
+        .generation-section {
+            margin-bottom: 20px;
+        }
+
+        .generation-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .generation-row label {
+            width: 180px;
+            font-weight: 500;
+        }
+
+        .generation-row input[type="number"],
+        .generation-row select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            width: 200px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .style-textarea {
+            width: 100%;
+            min-height: 130px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+        }
+
+        /* Test Tab */
+        .test-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .test-row label {
+            font-weight: 500;
+        }
+
+        .test-row select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .test-prompt {
+            width: 100%;
+            min-height: 90px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+        }
+
+        .test-output {
+            width: 100%;
+            min-height: 300px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            background: var(--bg);
+        }
+
+        .info-text {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI Settings</h1>
+        </div>
+
+        <!-- Tab Navigation Cards -->
+        <div class="nav-cards">
+            <button class="nav-card active" data-tab="providers">Providers</button>
+            <button class="nav-card" data-tab="generation">Generation & editor</button>
+            <button class="nav-card" data-tab="test">Test</button>
+        </div>
+
+        <!-- Providers Tab -->
+        <div id="providersTab" class="tab-content active">
+            <!-- Provider Connection -->
+            <div class="card">
+                <h2>Provider connection</h2>
+                <div class="form-row">
+                    <label>Provider</label>
+                    <select id="providerSelect">
+                        <option value="openai">OpenAI (GPT)</option>
+                        <option value="anthropic">Anthropic (Claude)</option>
+                        <option value="gemini">Google (Gemini)</option>
+                        <option value="ollama">Ollama (local)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>API base URL</label>
+                    <input type="text" id="baseUrl" placeholder="Provider API base URL">
+                </div>
+                <div class="form-row">
+                    <label>API key</label>
+                    <input type="password" id="apiKey" placeholder="Paste API key — leave blank to keep the saved key">
+                </div>
+                <div class="form-row">
+                    <label>Credential storage</label>
+                    <span id="credentialStorage" class="status-text">No credential saved</span>
+                </div>
+                <div class="form-row">
+                    <label></label>
+                    <button id="saveBtn" class="btn-primary" onclick="saveProvider()">Save</button>
+                </div>
+            </div>
+
+            <!-- Connected Providers -->
+            <div class="card">
+                <h2>Connected Providers</h2>
+                <div id="connectedProviders">
+                    <!-- Provider cards will be added here -->
+                </div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="card">
+                <h2>Activity log</h2>
+                <textarea id="activityLog" class="activity-log" readonly placeholder="Connection test, model discovery and per-model results appear here…"></textarea>
+            </div>
+
+            <div class="status-footer">
+                Settings are stored locally for this application.
+            </div>
+        </div>
+
+        <!-- Generation Tab -->
+        <div id="generationTab" class="tab-content">
+            <div class="card">
+                <h2>Generation</h2>
+                <div class="generation-section">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="genAuto">
+                        <label for="genAuto">Auto — provider defaults, no output cap</label>
+                    </div>
+                    <div class="generation-row">
+                        <label>Temperature</label>
+                        <input type="number" id="temperature" min="0" max="2" step="0.1" value="0.4">
+                    </div>
+                    <div class="generation-row">
+                        <label>Maximum output tokens</label>
+                        <input type="number" id="maxTokens" min="64" max="262144" step="100" value="4096">
+                    </div>
+                    <div class="generation-row">
+                        <label>Request timeout</label>
+                        <input type="number" id="timeout" min="5" max="3600" value="120">
+                        <span>seconds</span>
+                    </div>
+                    <div class="generation-row">
+                        <label>Maximum tool steps</label>
+                        <input type="number" id="maxSteps" min="1" max="40" value="12">
+                    </div>
+                    <div class="generation-row">
+                        <label>Default Notes edit scope</label>
+                        <select id="editScope">
+                            <option value="flag">Flag problems only</option>
+                            <option value="light" selected>Light edits</option>
+                            <option value="moderate">Moderate rewriting</option>
+                            <option value="heavy">Heavy restructuring</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Notes editor integration</h2>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="insertPrompt" checked>
+                    <label for="insertPrompt">Insert composer prompts into the note</label>
+                </div>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="insertReply" checked>
+                    <label for="insertReply">Insert AI replies into the note</label>
+                </div>
+                <div class="generation-row">
+                    <label>Prompt insertion position</label>
+                    <select id="insertAt">
+                        <option value="end" selected>At the end of the note</option>
+                        <option value="cursor">At the editor cursor</option>
+                    </select>
+                </div>
+                <div class="generation-row">
+                    <label>Edit confirmation</label>
+                    <select id="confirmPolicy">
+                        <option value="destructive" selected>Confirm destructive or large edits</option>
+                        <option value="always">Confirm every edit</option>
+                        <option value="never">Do not ask for confirmations</option>
+                    </select>
+                </div>
+                <div class="generation-row">
+                    <label>Inline context limit</label>
+                    <input type="number" id="contextChars" min="1000" max="1000000" step="10000" value="120000">
+                    <span>characters</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Assistant style instructions</h2>
+                <textarea id="styleText" class="style-textarea" placeholder="Leave blank to use AIKit's default assistant instructions."></textarea>
+            </div>
+
+            <div style="text-align: right;">
+                <button class="btn-primary" onclick="saveGenerationSettings()">Save preferences</button>
+            </div>
+        </div>
+
+        <!-- Test Tab -->
+        <div id="testTab" class="tab-content">
+            <div class="card">
+                <h2>Test</h2>
+                <div class="test-row">
+                    <label>Provider</label>
+                    <select id="testProvider">
+                        <option value="openai">OpenAI (GPT)</option>
+                        <option value="anthropic">Anthropic (Claude)</option>
+                        <option value="gemini">Google (Gemini)</option>
+                        <option value="ollama">Ollama (local)</option>
+                    </select>
+                    <label>Model</label>
+                    <select id="testModel">
+                        <option value="">Select a model...</option>
+                    </select>
+                </div>
+                <textarea id="testPrompt" class="test-prompt" placeholder="Type a prompt to test the model…"></textarea>
+                <div style="margin-bottom: 12px;">
+                    <button class="btn-primary" onclick="sendTest()">Send</button>
+                    <button class="btn-secondary" onclick="clearTest()">Clear</button>
+                </div>
+                <textarea id="testOutput" class="test-output" readonly placeholder="Model response appears here…"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Provider configurations
+        const PROVIDERS = {
+            openai: {
+                name: 'OpenAI (GPT)',
+                baseUrl: 'https://api.openai.com/v1',
+                requiresKey: true
+            },
+            anthropic: {
+                name: 'Anthropic (Claude)',
+                baseUrl: 'https://api.anthropic.com/v1',
+                requiresKey: true
+            },
+            gemini: {
+                name: 'Google (Gemini)',
+                baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+                requiresKey: true
+            },
+            ollama: {
+                name: 'Ollama (local)',
+                baseUrl: 'http://localhost:11434',
+                requiresKey: false
+            }
+        };
+
+        // State
+        let connectedProviders = {};
+        let activeProvider = null;
+        let activeModel = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupTabs();
+            loadSettings();
+            loadConnectedProviders();
+            updateCredentialStorage();
+        });
+
+        // Tab switching
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.nav-card');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById(tab.dataset.tab + 'Tab').classList.add('active');
+                });
+            });
+        }
+
+        // Provider selection change
+        document.getElementById('providerSelect').addEventListener('change', (e) => {
+            const provider = PROVIDERS[e.target.value];
+            if (provider) {
+                document.getElementById('baseUrl').value = provider.baseUrl;
+                document.getElementById('apiKey').disabled = !provider.requiresKey;
+                document.getElementById('apiKey').placeholder = provider.requiresKey 
+                    ? 'Paste API key — leave blank to keep the saved key'
+                    : 'Not required for Ollama';
+                updateCredentialStorage();
+            }
+        });
+
+        // Update credential storage display
+        function updateCredentialStorage() {
+            const pid = document.getElementById('providerSelect').value;
+            const provider = connectedProviders[pid];
+            if (provider && provider.hasKey) {
+                document.getElementById('credentialStorage').textContent = 
+                    provider.keySource === 'keychain' 
+                        ? 'Saved in the operating system keychain'
+                        : 'Saved in local storage';
+            } else {
+                document.getElementById('credentialStorage').textContent = 'No credential saved';
+            }
+        }
+
+        // Save provider
+        function saveProvider() {
+            const pid = document.getElementById('providerSelect').value;
+            const baseUrl = document.getElementById('baseUrl').value.trim();
+            const apiKey = document.getElementById('apiKey').value.trim();
+
+            if (!pid) return;
+
+            const provider = PROVIDERS[pid];
+            const existing = connectedProviders[pid] || {};
+            
+            // Use existing API key if not provided (to keep saved key)
+            const finalApiKey = apiKey || (existing.hasKey ? existing.apiKey : '');
+
+            if (!provider.requiresKey && !finalApiKey) {
+                // Ollama without key
+                connectedProviders[pid] = {
+                    name: provider.name,
+                    baseUrl: baseUrl || provider.baseUrl,
+                    hasKey: false,
+                    keySource: null,
+                    apiKey: '',
+                    models: provider.requiresKey ? [] : ['llama3.1', 'qwen2.5'],
+                    defaultModel: provider.requiresKey ? '' : 'llama3.1'
+                };
+            } else if (finalApiKey) {
+                connectedProviders[pid] = {
+                    name: provider.name,
+                    baseUrl: baseUrl || provider.baseUrl,
+                    hasKey: true,
+                    keySource: 'localStorage',
+                    apiKey: finalApiKey,
+                    models: existing.models || [],
+                    defaultModel: existing.defaultModel || ''
+                };
+            }
+
+            saveSettings();
+            loadConnectedProviders();
+            updateCredentialStorage();
+            log(`✓ Provider ${provider.name} saved`);
+            
+            // Test connection if key was provided or already exists
+            if (finalApiKey || !provider.requiresKey) {
+                testConnection(pid);
+            }
+        }
+
+        // Test connection
+        async function testConnection(pid) {
+            const provider = connectedProviders[pid];
+            if (!provider) return;
+
+            log(`Testing connection: ${provider.name}`);
+            
+            // Check if API key is present for providers that require it
+            if (PROVIDERS[pid].requiresKey && !provider.apiKey) {
+                log(`✗ Connection: No API key saved for ${provider.name}`);
+                return;
+            }
+            
+            try {
+                const models = await fetchModels(pid);
+                provider.models = models;
+                provider.defaultModel = models[0] || '';
+                
+                log(`✓ Connection: Connected — ${models.length} models available`);
+                log(`Fetching model list and testing every model…`);
+                
+                // Set as active if not already
+                if (!activeProvider) {
+                    setActiveProvider(pid, provider.defaultModel);
+                }
+                
+                saveSettings();
+                loadConnectedProviders();
+            } catch (error) {
+                log(`✗ Connection: ${error.message}`);
+            }
+        }
+
+        // Fetch models
+        async function fetchModels(pid) {
+            const provider = connectedProviders[pid];
+            if (!provider) return [];
+
+            const headers = {};
+            let url = provider.baseUrl;
+
+            if (pid === 'openai') {
+                if (provider.hasKey) headers['Authorization'] = `Bearer ${provider.apiKey}`;
+                url += '/models';
+            } else if (pid === 'anthropic') {
+                if (provider.hasKey) headers['x-api-key'] = provider.apiKey;
+                headers['anthropic-version'] = '2023-06-01';
+                url += '/models';
+            } else if (pid === 'gemini') {
+                // Gemini requires the API key as a query parameter
+                url += `/models?key=${encodeURIComponent(provider.apiKey)}`;
+            } else if (pid === 'ollama') {
+                url += '/api/tags';
+            }
+
+            const response = await fetch(url, { headers });
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
+            }
+
+            const data = await response.json();
+            return parseModels(data, pid);
+        }
+
+        // Parse models
+        function parseModels(data, pid) {
+            const models = [];
+            const excluded = ['embedding', 'whisper', 'dall', 'tts', 'audio'];
+
+            if (pid === 'openai') {
+                if (data.data) {
+                    data.data.forEach(m => {
+                        if (m.id && !excluded.some(t => m.id.toLowerCase().includes(t))) {
+                            if (/^(gpt|o\d)/.test(m.id)) models.push(m.id);
+                        }
+                    });
+                }
+            } else if (pid === 'anthropic' || pid === 'gemini') {
+                if (data.data) {
+                    data.data.forEach(m => {
+                        if (m.id) models.push(m.id);
+                    });
+                }
+            } else if (pid === 'ollama') {
+                if (data.models) {
+                    data.models.forEach(m => {
+                        if (m.name) models.push(m.name);
+                    });
+                }
+            }
+
+            return [...new Set(models)].sort();
+        }
+
+        // Set active provider
+        function setActiveProvider(pid, model) {
+            activeProvider = pid;
+            activeModel = model;
+            connectedProviders[pid].defaultModel = model;
+            saveSettings();
+            loadConnectedProviders();
+        }
+
+        // Remove provider key
+        function removeProviderKey(pid) {
+            if (confirm('Remove saved key for this provider?')) {
+                delete connectedProviders[pid];
+                if (activeProvider === pid) {
+                    activeProvider = null;
+                    activeModel = null;
+                }
+                saveSettings();
+                loadConnectedProviders();
+                log(`✓ Removed key for ${PROVIDERS[pid].name}`);
+            }
+        }
+
+        // Load connected providers
+        function loadConnectedProviders() {
+            const container = document.getElementById('connectedProviders');
+            container.innerHTML = '';
+
+            Object.entries(connectedProviders).forEach(([pid, provider]) => {
+                const isActive = activeProvider === pid;
+                const card = document.createElement('div');
+                card.className = `provider-card ${isActive ? 'active' : ''}`;
+                card.innerHTML = `
+                    <div class="provider-card-header">
+                        <h3>${provider.name}</h3>
+                        ${isActive ? '<span class="active-badge">ACTIVE</span>' : ''}
+                    </div>
+                    <div class="provider-card-info">
+                        Default model: ${provider.defaultModel || 'Not set'}
+                    </div>
+                    <div class="provider-card-actions">
+                        <button class="btn-secondary btn-small" onclick="testConnection('${pid}')">Test connection</button>
+                        <div class="select-row">
+                            <select id="modelSelect-${pid}" onchange="activateModel('${pid}', this.value)">
+                                <option value="">Select Model</option>
+                                ${provider.models.map(m => `<option value="${m}" ${m === provider.defaultModel ? 'selected' : ''}>${m}</option>`).join('')}
+                            </select>
+                            <button class="btn-primary btn-small" onclick="activateModel('${pid}', document.getElementById('modelSelect-${pid}').value)">Activate</button>
+                        </div>
+                        <button class="btn-danger btn-small" onclick="removeProviderKey('${pid}')">Remove saved key</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Activate model
+        function activateModel(pid, model) {
+            if (!model) return;
+            setActiveProvider(pid, model);
+            log(`✓ Activated ${PROVIDERS[pid].name} with model ${model}`);
+        }
+
+        // Log message
+        function log(msg) {
+            const log = document.getElementById('activityLog');
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            log.value += `[${time}] ${msg}\n`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Save settings
+        function saveSettings() {
+            localStorage.setItem('tfccSettings', JSON.stringify({
+                connectedProviders,
+                activeProvider,
+                activeModel,
+                generation: {
+                    auto: document.getElementById('genAuto').checked,
+                    temperature: parseFloat(document.getElementById('temperature').value),
+                    maxTokens: parseInt(document.getElementById('maxTokens').value),
+                    timeout: parseInt(document.getElementById('timeout').value),
+                    maxSteps: parseInt(document.getElementById('maxSteps').value),
+                    editScope: document.getElementById('editScope').value
+                },
+                editor: {
+                    insertPrompt: document.getElementById('insertPrompt').checked,
+                    insertReply: document.getElementById('insertReply').checked,
+                    insertAt: document.getElementById('insertAt').value,
+                    confirmPolicy: document.getElementById('confirmPolicy').value,
+                    contextChars: parseInt(document.getElementById('contextChars').value)
+                },
+                style: document.getElementById('styleText').value
+            }));
+        }
+
+        // Load settings
+        function loadSettings() {
+            const saved = localStorage.getItem('tfccSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                connectedProviders = settings.connectedProviders || {};
+                activeProvider = settings.activeProvider;
+                activeModel = settings.activeModel;
+
+                if (settings.generation) {
+                    document.getElementById('genAuto').checked = settings.generation.auto || false;
+                    document.getElementById('temperature').value = settings.generation.temperature || 0.4;
+                    document.getElementById('maxTokens').value = settings.generation.maxTokens || 4096;
+                    document.getElementById('timeout').value = settings.generation.timeout || 120;
+                    document.getElementById('maxSteps').value = settings.generation.maxSteps || 12;
+                    document.getElementById('editScope').value = settings.generation.editScope || 'light';
+                }
+
+                if (settings.editor) {
+                    document.getElementById('insertPrompt').checked = settings.editor.insertPrompt !== false;
+                    document.getElementById('insertReply').checked = settings.editor.insertReply !== false;
+                    document.getElementById('insertAt').value = settings.editor.insertAt || 'end';
+                    document.getElementById('confirmPolicy').value = settings.editor.confirmPolicy || 'destructive';
+                    document.getElementById('contextChars').value = settings.editor.contextChars || 120000;
+                }
+
+                if (settings.style !== undefined) {
+                    document.getElementById('styleText').value = settings.style;
+                }
+            }
+        }
+
+        // Save generation settings
+        function saveGenerationSettings() {
+            saveSettings();
+            log('✓ Generation & editor preferences saved');
+        }
+
+        // Test provider change
+        document.getElementById('testProvider').addEventListener('change', (e) => {
+            const pid = e.target.value;
+            const provider = connectedProviders[pid];
+            const select = document.getElementById('testModel');
+            select.innerHTML = '<option value="">Select a model...</option>';
+            
+            if (provider && provider.models) {
+                provider.models.forEach(m => {
+                    const option = document.createElement('option');
+                    option.value = m;
+                    option.textContent = m;
+                    if (m === provider.defaultModel) option.selected = true;
+                    select.appendChild(option);
+                });
+            }
+        });
+
+        // Send test
+        async function sendTest() {
+            const pid = document.getElementById('testProvider').value;
+            const model = document.getElementById('testModel').value;
+            const prompt = document.getElementById('testPrompt').value.trim();
+
+            if (!prompt) return;
+            if (!pid) {
+                document.getElementById('testOutput').value = 'No provider selected.';
+                return;
+            }
+
+            const provider = connectedProviders[pid];
+            if (!provider) {
+                document.getElementById('testOutput').value = 'Provider not configured.';
+                return;
+            }
+
+            document.getElementById('testOutput').value = '> ' + prompt + '\n\nGenerating…';
+
+            try {
+                const response = await sendCompletionRequest(pid, model, prompt);
+                document.getElementById('testOutput').value = '> ' + prompt + '\n\n' + response;
+            } catch (error) {
+                document.getElementById('testOutput').value = '> ' + prompt + '\n\n[error] ' + error.message;
+            }
+        }
+
+        // Send completion request
+        async function sendCompletionRequest(pid, model, prompt) {
+            const provider = connectedProviders[pid];
+            const headers = { 'Content-Type': 'application/json' };
+            let url = provider.baseUrl;
+            let body = {};
+
+            if (pid === 'openai') {
+                if (provider.hasKey) headers['Authorization'] = `Bearer ${provider.apiKey}`;
+                url += '/chat/completions';
+                body = { model, messages: [{ role: 'user', content: prompt }] };
+            } else if (pid === 'anthropic') {
+                if (provider.hasKey) headers['x-api-key'] = provider.apiKey;
+                headers['anthropic-version'] = '2023-06-01';
+                url += '/messages';
+                body = { model, max_tokens: 4096, messages: [{ role: 'user', content: prompt }] };
+            } else if (pid === 'gemini') {
+                // Gemini uses API key as query parameter
+                url += `/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(provider.apiKey)}`;
+                body = { contents: [{ role: 'user', parts: [{ text: prompt }] }] };
+            } else if (pid === 'ollama') {
+                url += '/v1/chat/completions';
+                body = { model, messages: [{ role: 'user', content: prompt }] };
+            }
+
+            const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
+            }
+
+            const data = await response.json();
+            return parseResponse(data, pid);
+        }
+
+        // Parse response
+        function parseResponse(data, pid) {
+            if (pid === 'openai' || pid === 'ollama') {
+                return data.choices?.[0]?.message?.content || 'No response';
+            } else if (pid === 'anthropic') {
+                return data.content?.map(c => c.text).join('') || 'No response';
+            } else if (pid === 'gemini') {
+                return data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || 'No response';
+            }
+            return 'Unknown response format';
+        }
+
+        // Clear test
+        function clearTest() {
+            document.getElementById('testPrompt').value = '';
+            document.getElementById('testOutput').value = '';
+        }
+    </script>
+</body>
+</html>
